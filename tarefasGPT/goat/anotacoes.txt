@@ -1,0 +1,17 @@
+27/08: 75%
+1: Não tava colocando '/0' no final da palavra quando eu alterava; isso bugava o strcat
+2: O tamanho que eu tava alocando também era muito pouco; era necessário fazer conta para escolher bons limites
+3: Ao chegar no fim de uma frase, eu não estava verificando se a atualização indiceFrase resultava em um indice válido
+4: A forma de dar entrada no estava errada (???)
+28/08 (14h20): Vamos ter que usar ponteiros pois assim evitamos fazer cópias excessivas e ganhamos tempo
+O que mudar no código para otimizá-lo: 
+    a: main --> deixa
+    b: criaFrase-->deixa
+    c: ContaNaFrase --> deixa e otimiza
+    d: tiraEspeciaisPalavra --> deixa, mas adapta para ponteiros
+    e: tiraEspeciaisFrase --> remove!
+    f: alteraFrase --> remove!
+    g: alteraPalavra --> deixa, mas adaptar
+    h: imprimeSaida --> deixa 
+Novo fluxo ideal: 
+    frase original --> identifica uma palavra --> "limpa" essa palavra --> transforma a a palavra --> grava na saida

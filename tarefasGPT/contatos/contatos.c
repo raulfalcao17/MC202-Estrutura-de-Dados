@@ -13,14 +13,14 @@ void imprimir(Contato listaContatos[],int *ptrContatos){
     printf("Listagem:\n"); 
     int achou = 0;
     for(int i=0;i<*ptrContatos;i++){
-            printf("(%d) %s\t%s\t%s\t%s\n\n",
+            printf("(%d) %s\t%s\t%s\t%s\n",
                     i+1,listaContatos[i].nome,
                     listaContatos[i].endereco,listaContatos[i].telefone,
                     listaContatos[i].aniversario);
                 achou = 1;  
-            
-        }
-    if(!achou) printf("Nenhum contato.");
+            }
+    if(!achou) printf("Nenhum contato.\n");
+    printf("\n");
 
 }
 void inserir(Contato listaContatos[],Contato c,int *ptrContatos){
@@ -46,11 +46,12 @@ void buscar(Contato listaContato[],char nome[],int *ptrContatos){
     int indice = 1;  
     for(int i=0;i<*ptrContatos;i++){
         if(strstr(listaContato[i].nome, nome) != NULL){
-                    printf("(%d) %s\t%s\t%s\t%s\n\n",
+                    printf("(%d) %s\t%s\t%s\t%s\n",
                     indice,listaContato[i].nome,
                     listaContato[i].endereco,listaContato[i].telefone,
                     listaContato[i].aniversario);
             achou=1; 
+            printf("\n");
         }
         indice++;  
 }

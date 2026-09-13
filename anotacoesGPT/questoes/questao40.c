@@ -27,7 +27,7 @@ int insere_no_fim(Node **lista,int num){
 void cria_intersec(Node *A,Node *B,Node **C){
     /* A ideia, não muito otimizada, é percorrer cada elemento do menor conjunto e 
        ver se encontramos no conjunto maior */
-        Node *atual_A = A; 
+        Node *atual_A = A; // Ponteiro simples já que queremos apenas ler e não alterar
         Node **atual_C = C ;
         while(atual_A!=NULL){
             Node *atual_B = B; 

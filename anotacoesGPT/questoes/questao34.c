@@ -34,22 +34,21 @@ int encontra_min(Node **lista){
 }
 void tira_min(Node **lista){
     int min = encontra_min(lista);
-    //1. Remove os elementos indesejados do inicio
-    while(*lista!=NULL && (*lista)->num==min){
-        Node *aux = *lista;
-        *lista = (*lista)->next;
-        free(aux); 
+    /* Uma abordagem utilizando ponteiro duplo permite que não precisemos verificar o numero
+    guardado no próximo que a nossa variável de controle aponta. Com essa abordagem, não precisamos mais
+    separar o caso em que tiramos o elemento inicial da nossa lista*/
+    Node **atual = lista; 
+    /*Aponta para o apontador de cada nó agora, e *atual (o contéudo guardado por atual) é um ponteiro, 
+    e pode ter sua validade verificada na condição do loop*/
+    while(*atual!=NULL){
+        if((*atual)->num==min){
+            Node *rm = (*atual);
+            (*atual) = rm->next;
+            free(rm);
+        } else {
+            atual = &((*atual)->next);
+        }
     }
-    Node *atual = *lista; 
-    while(atual!=NULL && atual->next!=NULL){
-        Node *proximo = atual->next;
-        if(proximo->num==min){
-            Node *removido = atual ->next;
-            atual->next = removido->next;
-            free(removido); 
-        } else atual = atual->next;
-    }
-    
 }
 
 int main(void){

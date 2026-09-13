@@ -7,6 +7,15 @@ typedef struct node {
     struct node* next;      
 } Node;
 
+/*
+            COMENTÁRIO SOBRE O USO DE PONTEIRO DUPLO NA FUNÇÂO QUE TIRA NÓS:
+Na condiçaõ do while, verifica-se se conteúdo guardado por atual (ou seja, o apontador contido no nó atual) 
+é NULL.*(atual) é o conteúdo guardado por atual, ou seja, é um apontador. *(atual)->next também é um apontador. 
+Da definição do nosso struct, é *(atual)->next é um apontador para nó. Se a condição do while for satisfeita, 
+então atual passa a apontar para o endereço de memória onde está o apontador para o próximo elemento (nó) da lista.  
+Na abordagem anterior, a variavel de controle que percorria a lista apontava para um nó. Nesse caso, ela aponta para um apontador. 
+
+*/
 int insere_no_fim(Node **lista,int num){
     Node *novo = malloc(sizeof(Node));
     if(novo==NULL) return 0; 
@@ -28,14 +37,15 @@ void retira_nos(Node **lista1,Node **lista2){
     int removidos = 0; 
     while(retirado!=NULL){
         int pos_rm = (int)retirado->num;
-        int pos_at = pos_rm - removidos;
-        Node **atual = lista1;
+        int dist; // A cada iteração, dist corresponde a distancia que a variavel de controle tem que andar para chegar a nova posição a ser eleminada
+        dist = pos_rm - removidos; 
+        Node **atual = lista1; // A cada iteração, atual aponta para o enderço do apontador que "guarda" nossa lista
         int j = 1;   
-        while(*atual!=NULL && j<pos_at){
+        while(*atual!=NULL && j<dist){
             atual = &((*atual)->next);  
             j++; 
         }
-        if(*atual!=NULL && j== pos_at) {
+        if(*atual!=NULL && j==dist) {
             Node *removido = *atual;
             *atual = removido->next;
             free(removido);
@@ -54,7 +64,9 @@ int main(){
     insere_no_fim(&lista1,3);
     insere_no_fim(&lista1,1);
     insere_no_fim(&lista1,2);
-    // Lista: 1,1,3,1,2,1,4  
+    insere_no_fim(&lista1,4);
+    // Lista: 1,3,1,2,1,4  
+    // Lista final:1,3,2,4
 
     Node *lista2 = NULL;  
     insere_no_fim(&lista2,2);

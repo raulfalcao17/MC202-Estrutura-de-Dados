@@ -87,10 +87,23 @@ void cria_intersec(Node *A,Node *B,Node **C){
         }
 }
 
-void atribui_dif(){
-
+void cria_dif(Node *A,Node *B,Node **C){
+    // Faz a diferença A - B (pega elementos de A que não estão em B)
+    Node **atual_C = C; 
+    Node *atual_A = A; 
+    while(atual_A!=NULL){
+        int elemento_em_A = atual_A->num;
+        if(!verifica_pertinencia(B,elemento_em_A)){
+            Node *novo_C = malloc(sizeof(Node)); 
+            novo_C ->num = elemento_em_A;
+            novo_C->next = NULL; 
+            *atual_C = novo_C; 
+            atual_C= &(novo_C->next); 
+    }
+    atual_A = atual_A->next; 
 }
-void atribui_uniao(){
+}
+void cria_uniao(Node *A,Node *B,Node **C){
 }
 void libera_conjunto(Node **conjunto){
     Node *proximo = NULL; 
@@ -131,16 +144,22 @@ int main(void) {
             scanf("%d %d", &j, &t);
         } 
         else if (op == 'u') {
-            printf("ainda vai ser implementada\n");
+            int i, j, k;
+            scanf("%d %d %d", &i, &j, &k);
+            LC[i] = cria_conjunto();
+            cria_uniao(LC[j],LC[k],&LC[i]);
         } 
         else if (op == 'n') {
             int i, j, k;
             scanf("%d %d %d", &i, &j, &k);
-            LC[i] = cria_conjunto(); 
+            LC[i] = cria_conjunto();
             cria_intersec(LC[j],LC[k],&LC[i]);
         } 
         else if (op == 'm') {
-            printf("ainda vai ser implementada\n");
+            int i, j, k;
+            scanf("%d %d %d", &i, &j, &k);
+            LC[i] = cria_conjunto();
+            cria_dif(LC[j],LC[k],&LC[i]);
         } 
         else if (op == 'e') {
             int i, x;

@@ -13,32 +13,23 @@ int insere_elemento(Node **conjunto,int numero){
     // Vamos inserir ordenadamente, evitando maiores problemas na impressão
     Node *novo = malloc(sizeof(Node));
     if(novo==NULL) return 0; 
-    
     novo->num = numero;
     // Verifica se a lsita está vazia 
-    if(*conjunto==NULL){
-        novo->next = NULL;
+    if(*conjunto==NULL ||numero<(*conjunto)->num ){
+        novo->next = *conjunto;
         *conjunto = novo; 
         return 1;
-    // Verifica se é menor que o menor(o primeiro elemento)
-    } else if(numero<(*conjunto)->num) {
-        novo->next = *conjunto;// Nosso novo passa a apontar para o inicio
-        *conjunto= novo; 
-    } else {
-        Node *atual = *conjunto; 
-        while((atual->num)>numero){
-            atual = atual->next;  
-            if(atual->next==NULL) break; 
-        }
-        // Se o loop acabou, então ou estamos no último elemento ou atual->num é maior ou igual
-        if(atual->next==NULL && atual->num == numero){
-            return 0; // Se o número for igual ao último, não adicionamos 
-        } else {
-        novo->next = atual->next; 
-        atual->next = novo;
-        return 1; 
-        }
     }
+    if((*conjunto)->num==numero) return 0; // Verifica se é igual o primeiro (menor elemento)
+    
+    Node *atual = *conjunto; 
+    // Percorre a lista até achar o possível ponto de inserção 
+    while(atual->next!=NULL && ((atual->next)->num)< numero) atual = atual->next;
+    // Com esse loop, já verificamos se ele está repetido.Se tiver, roda uma única vez e já retorna 0 
+    if (atual->next!=NULL && ((atual->next)->num) == numero) return 0;  
+    novo->next = atual->next;
+    atual->next = novo;
+    return 1;
 }
 Node *cria_conjunto(){
     // Deve alocar espaço na memória para um apontador para nó e inicializá-lo como NULL

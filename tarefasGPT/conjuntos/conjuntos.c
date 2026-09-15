@@ -10,32 +10,34 @@ typedef struct node {
 } Node;
 
 int insere_elemento(Node **conjunto,int numero){
+    // Vamos inserir ordenadamente, evitando maiores problemas na impressão
     Node *novo = malloc(sizeof(Node));
     if(novo==NULL) return 0; 
     
     novo->num = numero;
-    novo->next = NULL;  
+    // Verifica se a lsita está vazia 
     if(*conjunto==NULL){
+        novo->next = NULL;
         *conjunto = novo; 
-        return 1; 
+        return 1;
+    // Verifica se é menor que o menor(o primeiro elemento)
+    } else if(numero<(*conjunto)->num) {
+        novo->next = *conjunto;// Nosso novo passa a apontar para o inicio
+        *conjunto= novo; 
     } else {
-        Node *atual = *conjunto;
-        while(atual!=NULL) {
-            if(atual->num == numero) return 0;
-            if(atual->next==NULL) break; // Se chegamos ao último elemento, para antes que chegue em NULL
+        Node *atual = *conjunto; 
+        while((atual->num)>numero){
             atual = atual->next;  
+            if(atual->next==NULL) break; 
         }
-        // Ao fim do loop, o atual aponta para o último elemento ou atual é NULL
-        if(atual==NULL){
-            atual->next = novo; 
+        // Se o loop acabou, então ou estamos no último elemento ou atual->num é maior ou igual
+        if(atual->next==NULL && atual->num == numero){
+            return 0; // Se o número for igual ao último, não adicionamos 
         } else {
-            if(atual->num == numero) return 0;
-            else {
-                atual->next = novo;
-                return 1; 
-            }
-        }  
-        
+        novo->next = atual->next; 
+        atual->next = novo;
+        return 1; 
+        }
     }
 }
 Node *cria_conjunto(){

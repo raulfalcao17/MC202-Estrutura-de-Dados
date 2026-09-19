@@ -13,6 +13,7 @@ int insere_no_fim(Node **lista,int numero){
     
     novo->num = numero;
     novo->contador = 0; 
+    novo->next = NULL;
 
     //Verifica se a lista está vazia. 
     if(*lista==NULL){
@@ -45,7 +46,7 @@ void libera_lista(Node *lista) {
 void imprime_lista(Node *lista){
     Node *atual = lista;
     while (atual != NULL) {
-        printf("%d ", atual->num);
+        printf("%d ",atual->contador);
         atual = atual->next;
     }
     printf("\n");
@@ -109,7 +110,7 @@ int busca_mtf(Node **lista,int chave,int *tamanho){
         (*tamanho)++; 
         return (*tamanho)-1; 
     }
-    return (pos_mtf+2);  
+    return (pos_mtf+2);
 }
 int busca_transp(Node **lista,int chave,int *tamanho){
     Node *atual = *lista;
@@ -140,73 +141,75 @@ int busca_transp(Node **lista,int chave,int *tamanho){
     }
     return (pos_transp+2); 
 }
-int acha_posicao(Node *lista,int frequencia){
-    Node *atual = lista;
-    int pos_encontrado = 0; 
-    
-        while(atual!=NULL && frequencia < (atual->contador)){
-            if(atual->contador==frequencia) return pos_encontrado; 
-            atual=atual->next; 
-            pos_encontrado++; 
-        }
-     // Se no loop frequencia já for maio que atual->contador, ele não roda nenhuma vez
-    // Se não encontrou, então devemos colocar antes do primeiro contador igual a 1.
-    while(atual!=NULL){
-            if(atual->contador==1) return pos_encontrado; 
-            atual=atual->next; 
-            pos_encontrado++; 
-    }
-    return 0; 
-}
-int busca_count(Node **lista,int chave,int *tamanho){
+int busca_count(Node **lista, int chave, int *tamanho) {
     Node *atual = *lista;
-    int pos_count = 0;   
-    int achou = 0; 
-    if(atual->num == chave) return 1; 
-    while(atual->next!=NULL){
-        //printf("%d\n",atual->num);
-        if((atual->next)->num==chave){
-            // Cria uma cópia
-            Node *copia = malloc(sizeof(Node)); 
-            copia->num =chave; 
-            (copia->contador)++; // Se encontrou, contador acrescenta 
-            // Remove o nó 
-            Node *removido = atual->next; 
-            atual->next = removido->next; 
-            free(removido); 
-            // coloca a cópia na devida posição (antes de registros com contador menor ou igual)
-            // Antes, encontremos a posicao
-            int posicao = acha_posicao(*lista,copia->contador); 
-            if(posicao==0){
-                // Colocando no inicio da lista
-                copia->next = *lista;
-                *lista = copia; 
-                achou = 1;
-                break;
-            } else {
-                Node *atual_p = *lista; 
-                for(int j=0;j<posicao-1;j++) atual_p=atual_p->next;
-                copia->next = atual_p->next;
-                atual_p->next = copia; 
-                achou = 1; 
-                break;
-            } 
+
+    // 1. Caso seja o PRIMEIRO elemento da lista
+    if (atual != NULL && atual->num == chave) {
+        atual->contador++;
+        return 1;
     }
+
+    int pos = 1;
+
+    // 2. Busca no restante da lista
+    while (atual != NULL && atual->next != NULL) {
+        pos++;
+        if (atual->next->num == chave) {
+            Node *encontrado = atual->next;
+            encontrado->contador++; // Incrementa a frequência
+
+            // Desconecta o nó da posição onde ele estava
+            atual->next = encontrado->next;
+
+            // Regra de inserção: movido para uma posição anterior a todos os registros com contador menor ou igual ao dele.
+            /*A partir daqui, fazemos um procedimento similiar ao de inserção ordenada.
+            1. Insere no INÍCIO se o novo contador for MAIOR OU IGUAL ao da cabeça. Já consideramos que a lista
+            está ordenada com base nos contadores*/ 
+            if (encontrado->contador >= (*lista)->contador) {
+                encontrado->next = *lista;
+                *lista = encontrado;
+            } 
+            // 2. Se não é maior ou igual ao primeiro, avançamos até a posição escolhida. 
+            // Ele deve ficar ANTES dos nós com contador menor ou igual ao dele.
+            else {
+                Node *p = *lista;
+                while (p->next != NULL && ((p->next)->contador) > encontrado->contador) p = p->next;
+                encontrado->next = p->next;
+                p->next = encontrado;
+            }
+
+            return pos;
+        }
         atual = atual->next;
-        pos_count++;  
-    } 
-    if(!achou){
-        Node *novo = malloc(sizeof(Node)); 
-        novo->num = chave;
-        novo->contador = 0; 
+    }
+
+    // 3. Se NÃO ENCONTROU a chave na lista
+    Node *novo = malloc(sizeof(Node));
+    novo->num = chave;
+    novo->contador = 0;
+
+    // Se a lista estiver vazia ou se o primeiro nó tiver contador >= 1,
+    // Se estiver vazia, ou todosjá foram procurados ao menos uma vez. 
+    if (*lista == NULL || (*lista)->contador == 1) {
         novo->next = *lista;
         *lista = novo;
-        (*tamanho)++; 
-        return (*tamanho)-1; 
+    // Senão, procura o último nó que ainda tem contador >= 1
+    } else {
+        Node *p = *lista;
+        while (p->next != NULL && p->next->contador!=0) {
+            p = p->next;
+        }
+        novo->next = p->next;
+        p->next = novo;
     }
-    return (pos_count+2);
-    
+
+    int comparacoes = *tamanho;
+    (*tamanho)++;
+
+    return comparacoes;
 }
+
 
 int main(void){
     int N;
@@ -262,7 +265,7 @@ int main(void){
         //printf("%d\n",busca_count(&lista,procurados[i]));
         qtd_count = qtd_count + busca_count(&lista,procurados[i],tamanho_lista);
     }
-    // imprime_lista(lista);
+    //imprime_lista(lista);
     printf("Count: %d\n",qtd_count);
     libera_lista(lista); 
     free(procurados);

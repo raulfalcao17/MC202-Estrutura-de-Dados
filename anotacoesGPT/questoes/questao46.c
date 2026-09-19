@@ -6,8 +6,8 @@ int is_zoada(Node *lista){
     while(rapido!=NULL && rapido->next!=NULL){
         lento = lento->next; // lento avança de 1 em 1 
         rapido=rapido_.next->next; // rápido de 2 em 2
-        if(lento==rapido) return 1; // se eles se encontrarem, é porque a lista está zoada (ciclo)
-    }  
+        if(lento==rapido) return 1; 
+ 
     return 0;
      
 }

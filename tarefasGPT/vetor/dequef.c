@@ -15,6 +15,13 @@
    On success it returns the address of a new dequef.
    On failure it returns NULL.
 **/
+/* 
+                           TORNANDO AS OPERAÇÕES O(1): 
+   Em vez de deslocar os elementos nas funcões inject e eject, podemos utilizar o registro 
+   first do deque que guarda a posição do primeiro elemento. Com isso, algumas funções que dependem 
+   de indices terão que ser modificadas 
+    
+*/
 dequef* df_alloc(long capacity, double factor) {
    dequef *D = malloc(sizeof(dequef)); 
    D->data = calloc(capacity,sizeof(float)); 
@@ -24,6 +31,25 @@ dequef* df_alloc(long capacity, double factor) {
    D->mincap = capacity; 
    D->factor = factor; 
    return D; 
+}
+/* 
+                     CRIAÇÃO DE UMA FUNÇÃO AUXILIAR DE REDIMENSIONAMENTO
+Com a nova abordagem, o uso de realloc diretamente nas funções de inserção e remoção causa a quebra
+da continuida de lógica. Assim, precisamos de uma função que "deserola" o novo vetor
+
+*/
+int redimensiona_circular(dequef *D,long nova_capacidade){
+   float *vetor_aux = malloc(nova_capacidade*sizeof(float));
+   if(vetor_aux == NULL) return 0; 
+   // "Desenrolamos o vetor original", copiando os elementos na ordem correta
+   for(int i=0;i<D->size;i++){
+      vetor_aux[i] = (D->data)[(D->first+ i)%(D->cap)];
+   }
+   free(D->data);
+   D->data = vetor_aux;
+   D->first = 0;
+   D->cap = nova_capacidade;
+   return 1; 
 }
 
 
@@ -57,17 +83,13 @@ long df_size(dequef* D) {
    If attempting to resize the array fails then it returns 0 and D remains unchanged.
 **/
 int df_push(dequef* D, float x) {
-   // Dentro da definição do struct, temos o tamanho do deque total e o tamanho do struct.
-   // O primeiro é verificar se o deque está cheio
    if(D->size == D->cap){
-      int novo_tamanho = (int) ((D->cap)*(D->factor)); 
-      float *temp = realloc(D->data,novo_tamanho*sizeof(float));
-      if(temp==NULL) return 0; 
-      D->data = temp; 
-      D->cap = (int)((D->cap)*(D->factor));
+      long novo_tamanho = (long) ((D->cap)*(D->factor));
+      int deu_certo_redimensionar = redimensiona_circular(D,novo_tamanho);
+      if(!deu_certo_redimensionar) return 0; 
    } 
-   // Porque está indo para o final? 
-   int posicao_adicionada = D->size;  
+   // Alterando a logica da posição para abordagem otimizada 
+   int posicao_adicionada = (D->first+D->size)%(D->cap);  
    (D->data)[posicao_adicionada] = x;
    D->size++;
    return 1;  
@@ -84,21 +106,18 @@ int df_push(dequef* D, float x) {
    What happens if D is empty before the call?
 **/
 float df_pop(dequef* D) {
-   int ultima_posicao = D->first + D->size - 1; 
+   int ultima_posicao = (D->first+D->size-1)%(D->cap); 
    // Pegamos o último elemento
    float ultimo_elemento = (D->data)[ultima_posicao];
-   (D->data)[ultima_posicao] = 0; 
    D->size--;
    // Verificação do redimensionamento
    int comparador  = (int)((D->cap)/(D->factor*D->factor));
    if(D->size == comparador){
-      int novo_tamanho; 
+      long novo_tamanho = (long) ((D->cap)*(D->factor));
       if((D->cap)/D->factor < D->mincap) novo_tamanho = D->mincap;
-      else novo_tamanho = (int)(D->cap)/D->factor;
-      float *temp = realloc(D->data,novo_tamanho*sizeof(float));
-      if(temp==NULL) return 0; 
-      D->data = temp; 
-      D->cap = novo_tamanho;
+      else novo_tamanho = (long)(D->cap)/D->factor;
+      int deu_certo_redimensionar = redimensiona_circular(D,novo_tamanho);
+      if(!deu_certo_redimensionar) return 0; 
    }
    return ultimo_elemento; 
 }
@@ -115,19 +134,15 @@ float df_pop(dequef* D) {
    If attempting to resize the array fails then it returns 0 and D remains unchanged.
 **/
 int df_inject(dequef* D, float x) {
-   // Verifica se está cheio. Precisamos ver se dá para empurrar todo mundo para a direita
-   int final = D->size + 1; 
-   if(D->size == D->cap || final == D->cap){
-      int novo_tamanho = (int) ((D->cap)*(D->factor)); 
-      float *temp = realloc(D->data,novo_tamanho*sizeof(float));
-      if(temp==NULL) return 0; 
-      D->data = temp; 
-      D->cap = (int)((D->cap)*(D->factor));
+   // Verifica se está cheio.
+   if(D->size == D->cap){
+      long novo_tamanho = (long) ((D->cap)*(D->factor));
+      int deu_certo_redimensionar = redimensiona_circular(D,novo_tamanho);
+      if(!deu_certo_redimensionar) return 0; 
    }
-   for(int i = D->size;i>=0;i--){
-      (D->data)[i+1] = (D->data)[i]; 
-   }
-   (D->data)[0] = x; 
+   int pos_adicionada = (D->first - 1 + D->cap)%(D->cap);
+   (D->data)[pos_adicionada] = x;
+   D->first = pos_adicionada;  
    D->size ++; 
    return 1; 
 
@@ -148,22 +163,17 @@ int df_inject(dequef* D, float x) {
    What happens if D is empty before the call?
 **/
 float df_eject(dequef* D) {
-   // Pegamos o primeiro elemento
-   float primeiro_elemento = (D->data)[0];
-   for(int i = 0;i<(D->size);i++){
-      (D->data)[i] = (D->data)[i+1]; 
-   }
+   /* Em vez de deslocar os elementos um posição para esquerda, podemos utilizar o registro 
+   first do deque que guarda a posição do primeiro elemento. Futuramente, na função de impressão devemos
+   alterar a lógica de iteração para garantir que a saída dê correta.  
+   */
+   int primeiro_elemento = (D->data)[D->first];
+   D->first = (D->first + 1)%(D->cap);
    D->size--;
    // Verificação do redimensionamento
    int comparador  = (int)((D->cap)/(D->factor*D->factor));
    if(D->size == comparador){
-      int novo_tamanho; 
-      if((D->cap)/D->factor < D->mincap) novo_tamanho = D->mincap;
-      else novo_tamanho = (int)(D->cap)/D->factor;
-      float *temp = realloc(D->data,novo_tamanho*sizeof(float));
-      if(temp==NULL) return 0; 
-      D->data = temp; 
-      D->cap = novo_tamanho;
+      // resize 
    }
    return primeiro_elemento;
 
@@ -178,7 +188,7 @@ float df_eject(dequef* D) {
 **/
 float df_get(dequef* D, long i) {
    if(i<0 || i>(D->size)-1) return -1; 
-   return (D->data)[i];
+   return (D->data)[(D->first+i)%(D->cap)];
 }
 
 
@@ -190,7 +200,7 @@ float df_get(dequef* D, long i) {
 **/
 void df_set(dequef* D, long i, float x) {
    if(i<0 || i>(D->size)-1) return; 
-   (D->data)[i] = x;
+   (D->data)[(D->first+i)%(D->cap)] = x;
 
 }
 
@@ -200,9 +210,9 @@ void df_set(dequef* D, long i, float x) {
    Print the elements of D in a single line.
 **/
 void df_print(dequef* D) {
-   printf("deque (%d): ",D->size);
+   printf("deque (%ld): ",D->size);
    for(int i=0;i<(D->size);i++){
-      printf("%.1f ",(D->data)[i]);
+      printf("%.1f ",(D->data)[(D->first+i)%(D->cap)]);
    }
    printf("\n");
 }

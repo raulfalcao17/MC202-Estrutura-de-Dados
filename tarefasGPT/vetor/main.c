@@ -7,20 +7,86 @@
 
 
 int main(void) {
-  dequef *D = df_alloc(8,2.0);
-  df_push(D,12);
-  df_push(D,19);
-  df_push(D,15);
-  df_push(D,17);
-  df_push(D,19);
-  df_push(D,14);
-  df_inject(D,10); 
-  df_inject(D,11);
-  df_inject(D,21);
-  float p1 = df_eject(D);
-  float p2 = df_eject(D);
 
+  char cmd[13];
+  float f;
+  int i, st = 1;
+  dequef* D = NULL;
 
-  df_print(D);
+  while (1) {
+    if (scanf("%s",cmd) != 1) exit(1);
 
+    if (strcmp(cmd,"create") == 0) {
+      if (scanf("%i %f",&i,&f) != 2) exit(1);
+
+      if (D != NULL)
+        df_free(D);
+
+      D = df_alloc(i,f);
+      if (!D) {
+        printf("Unable to create a dequef.\n");
+        return errno ? errno : 1;
+      }
+    }
+
+    else if (strcmp(cmd,"push") == 0) {
+      if (scanf("%f",&f) != 1) exit(1);
+      st = df_push(D,f);
+    }
+
+    else if (strcmp(cmd,"pop") == 0) {
+      if (df_size(D) > 0)
+        f = df_pop(D);
+    }
+
+    else if (strcmp(cmd,"inject") == 0) {
+      if (scanf("%f",&f) != 1) exit(1);
+      st = df_inject(D,f);
+    }
+
+    else if (strcmp(cmd,"eject") == 0) {
+      if (df_size(D) > 0)
+        f = df_eject(D);
+    }
+
+    else if (strcmp(cmd,"set") == 0) {
+      if (scanf("%i %f",&i,&f) != 2) exit(1);
+      if (i >= 0 && i < df_size(D))
+        df_set(D,i,f);
+    }
+
+    else if (strcmp(cmd,"get") == 0) {
+      if (scanf("%i",&i) != 1) exit(1);
+      if (i >= 0 && i < df_size(D))
+        printf("D[%d] == %.1f\n",i,df_get(D,i));
+    }
+
+    else if (strcmp(cmd,"is-empty?") == 0) {
+      if (df_size(D) == 0)
+        printf("empty\n");
+      else
+        printf("not empty\n");
+    }
+
+    else if (strcmp(cmd,"print") == 0) {
+      df_print(D);
+    }
+
+    else if (strcmp(cmd,"exit") == 0) {
+      df_free(D);
+      return 0;
+    }
+
+    else {
+      printf("Ups! invalid command: %s.\n",cmd);
+      df_free(D);
+      return 1;
+    }
+
+    if (st == 0) {
+      printf("Unable to resize.");
+      df_free(D);
+      return errno ? errno : 1;
+    }
+  }
 }

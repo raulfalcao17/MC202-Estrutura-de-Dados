@@ -16,9 +16,8 @@
    On failure it returns NULL.
 **/
 dequef* df_alloc(long capacity, double factor) {
-   dequef *D = malloc(sizeof(dequef));
-   float *vetor_inicial = calloc(capacity,sizeof(float)); 
-   D->data = vetor_inicial; 
+   dequef *D = malloc(sizeof(dequef)); 
+   D->data = calloc(capacity,sizeof(float)); 
    D->first = 0;
    D->size = 0;  
    D->cap = capacity;
@@ -33,7 +32,10 @@ dequef* df_alloc(long capacity, double factor) {
   Release a dequef and its data.
 **/
 void df_free(dequef* D) {
-   free(D);
+   if(D!=NULL){
+      free(D->data);
+      free(D);
+}
    return; 
 }
 
@@ -57,7 +59,6 @@ long df_size(dequef* D) {
 int df_push(dequef* D, float x) {
    // Dentro da definição do struct, temos o tamanho do deque total e o tamanho do struct.
    // O primeiro é verificar se o deque está cheio
-   float *vetor_deque = D->data;
    if(D->size == D->cap){
       int novo_tamanho = (int) ((D->cap)*(D->factor)); 
       float *temp = realloc(D->data,novo_tamanho*sizeof(float));
@@ -67,7 +68,7 @@ int df_push(dequef* D, float x) {
    } 
    // Porque está indo para o final? 
    int posicao_adicionada = D->size;  
-   vetor_deque[posicao_adicionada] = x;
+   (D->data)[posicao_adicionada] = x;
    D->size++;
    return 1;  
 }
@@ -91,10 +92,15 @@ float df_pop(dequef* D) {
    // Verificação do redimensionamento
    int comparador  = (int)((D->cap)/(D->factor*D->factor));
    if(D->size == comparador){
-      if((D->cap)/D->factor < D->mincap) D->size = D->mincap;
-      else D->size = (int)(D->cap)/D->factor; 
+      int novo_tamanho; 
+      if((D->cap)/D->factor < D->mincap) novo_tamanho = D->mincap;
+      else novo_tamanho = (int)(D->cap)/D->factor;
+      float *temp = realloc(D->data,novo_tamanho*sizeof(float));
+      if(temp==NULL) return 0; 
+      D->data = temp; 
+      D->cap = novo_tamanho;
    }
-   return ultimo_elemento;
+   return ultimo_elemento; 
 }
 
 
@@ -109,7 +115,6 @@ float df_pop(dequef* D) {
    If attempting to resize the array fails then it returns 0 and D remains unchanged.
 **/
 int df_inject(dequef* D, float x) {
-   float *vetor_deque = D->data;
    // Verifica se está cheio. Precisamos ver se dá para empurrar todo mundo para a direita
    int final = D->size + 1; 
    if(D->size == D->cap || final == D->cap){
@@ -120,9 +125,9 @@ int df_inject(dequef* D, float x) {
       D->cap = (int)((D->cap)*(D->factor));
    }
    for(int i = D->size;i>=0;i--){
-      vetor_deque[i+1] = vetor_deque[i]; 
+      (D->data)[i+1] = (D->data)[i]; 
    }
-   vetor_deque[0] = x; 
+   (D->data)[0] = x; 
    D->size ++; 
    return 1; 
 
@@ -144,18 +149,21 @@ int df_inject(dequef* D, float x) {
 **/
 float df_eject(dequef* D) {
    // Pegamos o primeiro elemento
-   float *vetor_deque = D->data; 
-   float primeiro_elemento = vetor_deque[0];
+   float primeiro_elemento = (D->data)[0];
    for(int i = 0;i<(D->size);i++){
-      vetor_deque[i] = vetor_deque[i+1]; 
+      (D->data)[i] = (D->data)[i+1]; 
    }
    D->size--;
    // Verificação do redimensionamento
    int comparador  = (int)((D->cap)/(D->factor*D->factor));
    if(D->size == comparador){
-      if((D->cap)/D->factor < D->mincap) D->size = D->mincap;
-      else D->size = (int)(D->cap)/D->factor; 
-
+      int novo_tamanho; 
+      if((D->cap)/D->factor < D->mincap) novo_tamanho = D->mincap;
+      else novo_tamanho = (int)(D->cap)/D->factor;
+      float *temp = realloc(D->data,novo_tamanho*sizeof(float));
+      if(temp==NULL) return 0; 
+      D->data = temp; 
+      D->cap = novo_tamanho;
    }
    return primeiro_elemento;
 
@@ -192,8 +200,9 @@ void df_set(dequef* D, long i, float x) {
    Print the elements of D in a single line.
 **/
 void df_print(dequef* D) {
-   float *vetor_deque = D->data;
-   for(int i=0;i<(D->cap);i++){
-      printf("D[%d] == %1.f\n",i,vetor_deque[i]);
+   printf("deque (%d): ",D->size);
+   for(int i=0;i<(D->size);i++){
+      printf("%.1f ",(D->data)[i]);
    }
+   printf("\n");
 }

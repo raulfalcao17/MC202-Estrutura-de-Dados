@@ -52,8 +52,6 @@ void retira_nos(Node **lista1,Node **lista2){
             removidos++;
         } 
         retirado=retirado->next;
-
-         
     } 
 }
 

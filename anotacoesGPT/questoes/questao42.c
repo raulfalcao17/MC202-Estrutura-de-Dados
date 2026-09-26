@@ -45,7 +45,7 @@ int funcao_C(list* L,int k,int offset){
         atual = atual->next;  
         pos++; 
     }
-    if(atual==NULL) return 0; // Chegou no fim e não encontrou! 
+    if(atual==NULL) return 0; // Lista é vazia ou chegou no fim e não encontrou! 
     Node *copia = malloc(sizeof(Node));
     if(copia==NULL) return 0;  
     copia->num = k; 
@@ -55,12 +55,9 @@ int funcao_C(list* L,int k,int offset){
     L->head = copia; 
     return 1;  
     }
-    int posicao_copia = 0; 
+    int posicao_copia = pos-offset; 
     Node *atual_p = L->head; 
-    while(posicao_copia != (pos-offset-1)) {
-        atual_p = atual_p -> next;  
-        posicao_copia ++ ;
-    }
+    for(int k = 0;k< posicao_copia-1;k++) atual_p = atual_p->next;
     copia->next = atual_p->next;
     atual_p->next = copia; 
     return 1; 
@@ -80,6 +77,6 @@ int main(void){
     insere_no_fim(L,3);
     insere_no_fim(L,4);
     imprimir(L);
-    funcao_C(L,1,3);
+    funcao_C(L,1,2);
     imprimir(L);
 }

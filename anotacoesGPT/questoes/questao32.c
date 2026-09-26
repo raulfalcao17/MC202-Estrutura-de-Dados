@@ -39,7 +39,19 @@ void tira_elemento(Node **lista,int num){
             free(removido); 
         } else atual = atual->next;
     }
-    
+}
+void tira_elemento1(Node **lista,int num){
+    Node **atual = lista; 
+    while(*atual!=NULL){
+        if((*atual)->num == num){
+            Node *rm = (*atual);
+            (*atual) = rm->next;
+            free(rm);
+        } else {
+            atual = &((*atual)->next);
+        }
+    }
+
 }
 
 int main(void){
@@ -52,7 +64,8 @@ int main(void){
     insere_no_fim(&lista,1);
     insere_no_fim(&lista,4);
 
-    tira_elemento(&lista,1);
+    //tira_elemento(&lista,1);
+    tira_elemento1(&lista,1);
     Node *atualp = lista;
     while (atualp!= NULL) {
         printf("%d ", atualp->num);

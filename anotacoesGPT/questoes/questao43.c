@@ -63,8 +63,11 @@ int main(void){
     insere_no_fim(L,5);
     insere_no_fim(L,7);
     insere_no_fim(L,2);
-    insere_no_fim(L,1);
+    insere_no_fim(L,6);
     insere_no_fim(L,3);
+    insere_no_fim(L,11);
+    insere_no_fim(L,3);
+    insere_no_fim(L,9);
     insere_no_fim(L,4);
     imprimir(L);
     int removidos_de_L = funcao_C(L);

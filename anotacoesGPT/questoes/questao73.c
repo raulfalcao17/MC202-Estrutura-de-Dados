@@ -37,7 +37,7 @@ int reverte_i(dequef *D,int i){
     // Inverte os elementos da posição i até a posicao D->size - 1 de um deque
     /* 1. inicialmente, devemos descobrir a posição que de fato a posição i representa. */
     int indice_inicial = (D->first + i)%(D->cap); 
-    int indice_final = (D->first + D->size -1)%(D->cap); 
+    int indice_final = (D->first + D->size-1)%(D->cap); 
     int metade = (indice_inicial+indice_final)/2;  
     for(int i = 0; i <= (metade - indice_inicial);i++){
         int indice_troca_inicial = indice_inicial + i; 

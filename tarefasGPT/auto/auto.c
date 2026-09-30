@@ -55,6 +55,7 @@ int busca_sequencial(Node **lista,int chave,int *tamanho){
     Node *atual = *lista;
     int pos_encontrada = 0; 
     int achou = 0; 
+    if(atual==NULL) return 0; 
     while(atual->next!=NULL){
         if(atual->num==chave){
             achou = 1; 
@@ -79,6 +80,7 @@ int busca_mtf(Node **lista,int chave,int *tamanho){
     Node *atual = *lista;
     int pos_mtf = 0;   
     int achou = 0; 
+    if(atual==NULL) return 0; 
     if(atual->num == chave) return 1; 
     while(atual->next!=NULL){
         //printf("%d\n",atual->num);
@@ -116,6 +118,7 @@ int busca_transp(Node **lista,int chave,int *tamanho){
     Node *atual = *lista;
     int pos_transp = 0; 
     int achou = 0; 
+    if(atual==NULL) return 0; 
     if(atual->num == chave) return 1; 
     while(atual->next!=NULL){
         if((atual->next)->num==chave){
@@ -143,7 +146,7 @@ int busca_transp(Node **lista,int chave,int *tamanho){
 }
 int busca_count(Node **lista, int chave, int *tamanho) {
     Node *atual = *lista;
-
+    if(atual==NULL) return 0; 
     // 1. Caso seja o PRIMEIRO elemento da lista
     if (atual != NULL && atual->num == chave) {
         atual->contador++;
@@ -171,14 +174,13 @@ int busca_count(Node **lista, int chave, int *tamanho) {
                 *lista = encontrado;
             } 
             // 2. Se não é maior ou igual ao primeiro, avançamos até a posição escolhida. 
-            // Ele deve ficar ANTES dos nós com contador menor ou igual ao dele.
+            // Lembrete: ele deve ficar ANTES dos nós com contador menor ou igual ao dele.
             else {
                 Node *p = *lista;
                 while (p->next != NULL && ((p->next)->contador) > encontrado->contador) p = p->next;
                 encontrado->next = p->next;
                 p->next = encontrado;
             }
-
             return pos;
         }
         atual = atual->next;

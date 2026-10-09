@@ -14,8 +14,8 @@ typedef struct {
 } Arvore;
 Node *insert(Node *root, char w[],int f,Arvore *arv){
     /*
-        A inserção será feita com base na frequencia. A primeira palavra será a raiz. Palavras 
-        menores que ela vão para a esquerda. Palavras maiores, para a direita.  
+        A inserção será feita com base na ordem alfabética. A primeira palavra será a raiz. Palavras 
+        menores lexicograficamente que ela vão para a esquerda. Palavras maiores, para a direita.  
     */ 
     if(root==NULL){
         Node *novo = malloc(sizeof(Node));
@@ -85,36 +85,71 @@ Node *remove_Node(Node *root,char w[],Arvore *arv){
     return root;
 }
 /*
-    Para otimizar o código e passar nos testes que exigem maior eficiência temporal, vamos implementar um 
-    algoritmo parecido com o de inserção ordenada
+    Para melhora a eficiência temporal, vamos usar uma tática chamada Min-heap.
+    O uso de uma min-heap otimiza o código porque ela permite acessar o menor elemento de um conjunto e 
+    atualizar a estrutura de dados de forma extremamente rápida.Enquanto uma lista comum ou um array ordenado 
+    exigem muito esforço computacional para manter os elementos organizados a cada inserção ou remoção, 
+    a min-heap utiliza uma estrutura de árvore binária que reduz drasticamente a complexidade de tempo dessas operações.
 */
-int melhor(Node *A,Node*B){
-    // Função auxiliar que verifica a posição de um nó A em relação a B, levando em conta o que o enunciado fala
-    if(A->frequencia!=B->frequencia) return(A->frequencia>B->frequencia);
-    return (strcmp(A->palavra,B->palavra)<0);
+
+// A é melhor que B? (maior frequência; empate: ordem alfabética)
+int melhor(Node *A, Node *B){
+    if(A->frequencia != B->frequencia) return A->frequencia > B->frequencia;
+    return strcmp(A->palavra, B->palavra) < 0;
 }
 
-void autocomplete(Node *root, char prefixo[],int k,int *pos,Node **top){
-    
-    if(root==NULL) return;
-    if(strncmp(root->palavra, prefixo, strlen(prefixo)) == 0 ){
-        int i; 
-        if(*pos<k) i = (*pos)++; 
-        else if(melhor(root,top[k-1])) i = k-1;
-        else i = -1;
-        if(i>=0){
-            while(i>0 && melhor(root,top[i-1])){
-                top[i]=top[i-1];
-                i--;
-            }
-            top[i] = root; 
+void troca(Node **h, int a, int b){
+    Node *t = h[a]; 
+    h[a] = h[b]; 
+    h[b] = t;
+}
+
+// Novo elemento em h[i]: sobe enquanto for pior que o pai
+void sobe(Node **h, int i){
+    while(i > 0){
+        int pai = (i-1)/2;
+        if(melhor(h[pai], h[i])){ 
+            troca(h, pai, i); 
+            i = pai; }
+        else break;
+    }
+}
+
+// Raiz substituída: desce enquanto algum filho for pior que ela
+void desce(Node **h, int n, int i){
+    while(1){
+        int e = 2*i+1, d = 2*i+2, pior = i;
+        if(e < n && melhor(h[pior], h[e])) pior = e;
+        if(d < n && melhor(h[pior], h[d])) pior = d;
+        if(pior == i) break;
+        troca(h, i, pior);
+        i = pior;
+    }
+}
+
+void autocomplete(Node *root, char prefixo[], int len, int k, int *n, Node **heap){
+    if(root == NULL) return;
+    int c = strncmp(prefixo, root->palavra, len);
+    if(c == 0){
+        if(*n < k){
+            heap[*n] = root;
+            sobe(heap, *n);
+            (*n)++;
+        } else if(melhor(root, heap[0])){
+            heap[0] = root;
+            desce(heap, *n, 0);
         }
     }
+    if(c >= 0) autocomplete(root->right, prefixo, len, k, n, heap);
+    if(c <= 0) autocomplete(root->left,  prefixo, len, k, n, heap);
+}
 
-    if(strncmp(prefixo,root->palavra,strlen(prefixo))>=0) autocomplete(root->right,prefixo,k,pos,top); 
-    // Se eu encontro alguém que é menor, eu só posso ir para direita; 
-    if(strncmp(prefixo,root->palavra,strlen(prefixo))<=0) autocomplete(root->left,prefixo,k,pos,top);
-    // Se eu encontro alguém que é maior, eu só posso ir para a esquerda; 
+// Comparador do qsort (melhor primeiro), sem o overflow da subtração
+int compara_nodes(const void *a, const void *b){
+    Node *A = *(Node **)a, *B = *(Node **)b;
+    if(A->frequencia != B->frequencia)
+        return (B->frequencia > A->frequencia) - (B->frequencia < A->frequencia);
+    return strcmp(A->palavra, B->palavra);
 }
 
 void print_autocomplete(Node **vetor_Nodes,int k,int pos){
@@ -161,24 +196,24 @@ int main(void){
         else if (strcmp(comando, "AUTOCOMPLETE") == 0) {
          scanf("%s %d", x, &k);
 
-            if (arv->total_palavras == 0) {
-                printf("no words found with prefix.%s\n", x); // Ajustar texto conforme o enunciado
-                continue;
-            }
+    if (arv->total_palavras == 0 || k <= 0) {
+        printf("no words found with prefix.%s\n", x);
+        continue;
+    }
 
-            Node **vetor = malloc(arv->total_palavras * sizeof(Node*));
-            int pos = 0;
+    int cap = (k < arv->total_palavras) ? k : (int)arv->total_palavras;
+    Node **heap = malloc(cap * sizeof(Node*));
+    int n = 0;
 
-            autocomplete(root, x, k,&pos,vetor); 
+    autocomplete(root, x, strlen(x), cap, &n, heap);
 
-            if (pos == 0) {
-                printf("nothing for %s.\n", x); 
-            } else {
-                if(pos<k) print_autocomplete(vetor, pos, pos);
-                else print_autocomplete(vetor, k, pos);
-            }
-
-            free(vetor); 
+    if (n == 0) {
+        printf("nothing for %s.\n", x);
+    } else {
+        qsort(heap, n, sizeof(Node*), compara_nodes);
+        print_autocomplete(heap, n, n);
+    }
+    free(heap);
         }else if (strcmp(comando, "DELETE") == 0) {
             scanf("%s", w);
             root = remove_Node(root, w, arv);

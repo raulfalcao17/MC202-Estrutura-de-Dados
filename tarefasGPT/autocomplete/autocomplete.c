@@ -84,48 +84,41 @@ Node *remove_Node(Node *root,char w[],Arvore *arv){
     }
     return root;
 }
+/*
+    Para otimizar o código e passar nos testes que exigem maior eficiência temporal, vamos implementar um 
+    algoritmo parecido com o de inserção ordenada
+*/
+int melhor(Node *A,Node*B){
+    // Função auxiliar que verifica a posição de um nó A em relação a B, levando em conta o que o enunciado fala
+    if(A->frequencia!=B->frequencia) return(A->frequencia>B->frequencia);
+    return (strcmp(A->palavra,B->palavra)<0);
+}
 
-void autocomplete(Node *root, char prefixo[],int *pos,Node **vetor_Nodes){
-    /*
-    Para essa função, podemos usar a função strstr, que verifica se uma palavra está dentro de outra. Se ela
-    estiver, a função retorna um ponteiro para o primeiro caractere da ocorrência    
-    */
-    // Quando a função é chamada pos é acrescida
+void autocomplete(Node *root, char prefixo[],int k,int *pos,Node **top){
+    
     if(root==NULL) return;
     if(strncmp(root->palavra, prefixo, strlen(prefixo)) == 0 ){
-        vetor_Nodes[*pos] = root;
-        (*pos)++; 
-        // procura na esquerda
-        autocomplete(root->left,prefixo,pos,vetor_Nodes);
-        // procura na direita
-        autocomplete(root->right,prefixo,pos,vetor_Nodes);
-
-    } else{
-        if(strncmp(prefixo,root->palavra,strlen(prefixo))>0){
-            // Se eu encontro alguém que é menor, eu só posso ir para direita; 
-            autocomplete(root->right,prefixo,pos,vetor_Nodes);
-        }else if(strncmp(prefixo,root->palavra,strlen(prefixo))<0){
-            // Se eu encontro alguém que é maior, eu só posso ir para a esquerda; 
-            autocomplete(root->left,prefixo,pos,vetor_Nodes);
-            
+        int i; 
+        if(*pos<k) i = (*pos)++; 
+        else if(melhor(root,top[k-1])) i = k-1;
+        else i = -1;
+        if(i>=0){
+            while(i>0 && melhor(root,top[i-1])){
+                top[i]=top[i-1];
+                i--;
+            }
+            top[i] = root; 
         }
     }
-    
-}
-int compara_nodes(const void *a, const void *b) {
-    Node *nodeA = *(Node **)a;
-    Node *nodeB = *(Node **)b;
 
-    // Prioridade é a freuqencia 
-    if (nodeA->frequencia != nodeB->frequencia) {
-        return nodeB->frequencia - nodeA->frequencia;
-    }
-
-    // Se der empate, a ordem alfabética é considerada
-    return strcmp(nodeA->palavra, nodeB->palavra);
+    if(strncmp(prefixo,root->palavra,strlen(prefixo))>=0) autocomplete(root->right,prefixo,k,pos,top); 
+    // Se eu encontro alguém que é menor, eu só posso ir para direita; 
+    if(strncmp(prefixo,root->palavra,strlen(prefixo))<=0) autocomplete(root->left,prefixo,k,pos,top);
+    // Se eu encontro alguém que é maior, eu só posso ir para a esquerda; 
 }
+
 void print_autocomplete(Node **vetor_Nodes,int k,int pos){
-    qsort(vetor_Nodes, pos, sizeof(Node*), compara_nodes);
+
     for(int i=0;i<k;i++){
         printf("(%s,%ld) ", vetor_Nodes[i]->palavra, vetor_Nodes[i]->frequencia);
     }
@@ -176,12 +169,11 @@ int main(void){
             Node **vetor = malloc(arv->total_palavras * sizeof(Node*));
             int pos = 0;
 
-            autocomplete(root, x, &pos, vetor); 
+            autocomplete(root, x, k,&pos,vetor); 
 
             if (pos == 0) {
                 printf("nothing for %s.\n", x); 
             } else {
-                qsort(vetor, pos, sizeof(Node*), compara_nodes);
                 if(pos<k) print_autocomplete(vetor, pos, pos);
                 else print_autocomplete(vetor, k, pos);
             }
@@ -193,7 +185,7 @@ int main(void){
             
         } 
         else if (strcmp(comando, "PRINT") == 0) {
-            if(arv->total_palavras==0) printf("the dictionary is empty\n");
+            if(arv->total_palavras==0) printf("the dictionary is empty.\n");
             else {
                 imprime_arvore_em_ordem(root); 
                 printf("\n");

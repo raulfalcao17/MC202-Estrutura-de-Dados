@@ -30,6 +30,7 @@ int main() {
             
         } 
         else if (comando == 'l') {
+            imprime
             
         } 
         else if (comando == 't') {

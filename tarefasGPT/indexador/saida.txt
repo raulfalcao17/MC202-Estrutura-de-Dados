@@ -1,0 +1,4 @@
+indice vazio
+documentos: 40 nao existe
+10 nao existe
+Ainda vai ser implementado...

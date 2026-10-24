@@ -1,5 +1,0 @@
-indice vazio
-documentos: 10 20 30 
-40 nao existe
-10, publico, atualizado
-Ainda vai ser implementado...

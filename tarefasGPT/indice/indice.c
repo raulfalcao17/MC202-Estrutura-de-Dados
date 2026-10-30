@@ -191,13 +191,12 @@ void liberarNode(NodeB *root){
 void liberarArvore(NodeB *root){
     if(root==NULL) return;     
     NodeB **f = root->filhos;
-    Entrada *v = root->vetor_entradas; 
     if(!root->isFolha){
         for(int i=0;i<root->tamanho+1;i++) {
             liberarArvore(f[i]);
         }  
-        root->isFolha = 1; 
-    } else liberarNode(root);
+    }  
+    liberarNode(root);
 }
 int main(void){
     NodeB *root = NULL;   // tudo local, sem variável global

@@ -18,8 +18,24 @@ Node *inserir(Node *root,int x){
     else root->right = inserir(root->right,x);
     return root;
 }
+Node *removeFolhas(Node *root,int *quant_removidos){
+    if(root == NULL) return 0;
+    if(root->left == NULL && root->right==NULL){
+        free(root); 
+        (*quant_removidos)++; 
+        return NULL; 
+    }
+    root->left = removeFolhas(root->left,quant_removidos); 
+    /* Perceba que, quando chega em uma folha, o segundo if de cima retorna NULL e, com isso 
+       o filho esquerdo do pai (root da iteração anterior) é atualizado para NULL. 
+       Mesma ideia vale quando uma folha é a filha da direita de um nó
+    */
+    root->right = removeFolhas(root->right,quant_removidos);
+    return root;
 
 
+
+}
 void imprime_em_largura(Node *arvore_cartesiana,int n){
     // Para percorrer em largura, utilizamos uma fila
     Node **fila = malloc(n*sizeof(Node*)); 
@@ -47,9 +63,10 @@ void imprime_em_largura(Node *arvore_cartesiana,int n){
     }
     free(fila);
 }
+
 int main(void){
     Node *root = NULL;
-    root = inserir(root,43);
+    root =inserir(root,43);
     root =inserir(root,29);
     root =inserir(root,89);
     root =inserir(root,17);
@@ -62,5 +79,9 @@ int main(void){
     root =inserir(root,59);
     root =inserir(root,73);
     root =inserir(root,96);
-    imprime_em_largura(root,13);
-}
+    // imprime_em_largura(root,13);
+    int *quant_removidos = calloc(1,sizeof(int)); 
+    Node *na = removeFolhas(root,quant_removidos);
+    imprime_em_largura(na,8); 
+    printf("Folhas removidas: %d\n",*quant_removidos);
+} 

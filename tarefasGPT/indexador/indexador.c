@@ -95,8 +95,6 @@ Node *rightLeftRotate(Node *root){
     root->right = rightRotate(root->right);
     // Depois rotacionamos a raiz desbalanceada de fato. 
     return leftRotate(root);
-
-
 }
 Node *leftRightRotate(Node *root){
     // Primeiro rotacionamos a esquerda 
@@ -155,7 +153,7 @@ Node *buscar(Node *root, long id){
                             OTIMIZANDO A IMPRESSÃO:  
 A impressão é um problema. Percorrer a ordem e imprimir cada vez que um comando 'l' é feito demora e custa 
 tempo. Para corrigir isso, criamos um cache, que fica armazenado em um buffer (um vetor de char) que nos permite reutilizar impressões anteriores.
-Mas a lista de ids só muda quando uma inserção tem sucesso. O comando a altera visibilidade e estado, não o id. 
+Observe que lista de ids só muda quando uma inserção tem sucesso. O comando a altera visibilidade e estado, não o id. 
 Então, se entre dois l não entrou nenhum id novo, a saída é idêntica à anterior. Em vez de recalcular, guardamos o texto pronto e só o reimprimimos. 
 É a mesma ideia de memorização: guardar o resultado de uma conta cara para não refazê-la.Para que essa técnica funcione bem, criamos uma função auxiliar
 */
@@ -191,7 +189,7 @@ int main(void){
     int totalDocumentos = 0;
     int contagemEstados[3] = { 0 };	/* atualizados, desatualizados, obsoletos */
 
-    /* Utilizamos a estratégia de criar um cache que evita que a impressão tenha que percorrer toda a árvore sempre*/
+    /* Utilizamos a estratégia de criar um cache, que evita que a impressão tenha que percorrer toda a árvore sempre*/
     char *cache = NULL;
     size_t tamCache = 0;
     size_t totalCaracteres = 0;   /* tamanho exato do texto da lista: dígitos + espaços */

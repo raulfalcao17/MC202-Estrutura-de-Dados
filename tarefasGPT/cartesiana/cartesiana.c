@@ -31,7 +31,7 @@ Node *cartesiana(int *A,int inicio,int fim){
 }
 void imprime_em_largura(Node *arvore_cartesiana,int n){
     // Para percorrer em largura, utilizamos uma fila
-    Node *fila[n]; 
+    Node **fila = malloc(n*sizeof(Node*)); 
     int inicio = 0;
     int fim = 0; 
     // Inicialmente, enfileiramos a raiz
@@ -54,10 +54,31 @@ void imprime_em_largura(Node *arvore_cartesiana,int n){
     }
      printf("\n");   
     }
+    free(fila);
+}
+// Para evitar acesso a locais de memória indevidos, é essencial criar uma função para liberar os nós das árvores criadas
+void liberar_arvore(Node *root){
+    if(root==NULL) return; 
+    liberar_arvore(root->left);
+    liberar_arvore(root->right);
+    free(root);
 }
 int main() {
-    int A[11] = {5,3,7,1,7,13,11,23,17,19,5}; 
-    Node *arvore_cartesiana = cartesiana(A,0,11);
-    imprime_em_largura(arvore_cartesiana,11);
+    int n;
+    while (scanf("%d", &n) == 1 && n != 0) {
+        int *A = (int *)malloc(n * sizeof(int));
+        if (A == NULL) {
+            return 1;
+        }
+        for (int i = 0; i < n; i++) {
+            scanf("%d", &A[i]);
+        }
+        Node *AC = cartesiana(A,0,n);
+        imprime_em_largura(AC,n);
+        printf("\n");
+
+        free(A);
+        liberar_arvore(AC);
+    }
 
 }

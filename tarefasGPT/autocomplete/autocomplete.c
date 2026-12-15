@@ -85,11 +85,18 @@ Node *remove_Node(Node *root,char w[],Arvore *arv){
     return root;
 }
 /*
-    Para melhora a eficiência temporal, vamos usar uma tática chamada Min-heap.
+                            TÉCNICA DO MIN-HEAP
+    Para melhorar a eficiência temporal, vamos usar uma tática chamada Min-heap.
     O uso de uma min-heap otimiza o código porque ela permite acessar o menor elemento de um conjunto e 
-    atualizar a estrutura de dados de forma extremamente rápida.Enquanto uma lista comum ou um array ordenado 
-    exigem muito esforço computacional para manter os elementos organizados a cada inserção ou remoção, 
-    a min-heap utiliza uma estrutura de árvore binária que reduz drasticamente a complexidade de tempo dessas operações.
+    atualizar a estrutura de dados de forma extremamente rápida.
+                                
+                                A IDEIA: 
+    Você mantém um "grupo dos k melhores até agora", e o heap organiza esse grupo 
+    para que o pior deles esteja sempre na raiz. Assim, cada número novo só precisa ser comparado com a raiz:
+                Se é pior que a raiz (o pior do grupo), nem entra.
+                Se é melhor, ele expulsa a raiz e ocupa o lugar dela.
+    Para realizar essa técnica utilizamos a ideia da representação implicta de uma árvore binária,
+    em que os filhos de um nó na posição i estão na posição 2*i+1 e 2*i+2
 */
 
 // A é melhor que B? (maior frequência; empate: ordem alfabética)
@@ -118,7 +125,9 @@ void sobe(Node **h, int i){
 // Raiz substituída: desce enquanto algum filho for pior que ela
 void desce(Node **h, int n, int i){
     while(1){
-        int e = 2*i+1, d = 2*i+2, pior = i;
+        int e = 2*i+1; 
+        int d = 2*i+2;
+        int pior = i;
         if(e < n && melhor(h[pior], h[e])) pior = e;
         if(d < n && melhor(h[pior], h[d])) pior = d;
         if(pior == i) break;
@@ -152,7 +161,7 @@ int compara_nodes(const void *a, const void *b){
     return strcmp(A->palavra, B->palavra);
 }
 
-void print_autocomplete(Node **vetor_Nodes,int k,int pos){
+void print_autocomplete(Node **vetor_Nodes,int k){
 
     for(int i=0;i<k;i++){
         printf("(%s,%ld) ", vetor_Nodes[i]->palavra, vetor_Nodes[i]->frequencia);
@@ -195,25 +204,20 @@ int main(void){
         } 
         else if (strcmp(comando, "AUTOCOMPLETE") == 0) {
          scanf("%s %d", x, &k);
-
-    if (arv->total_palavras == 0 || k <= 0) {
-        printf("no words found with prefix.%s\n", x);
-        continue;
-    }
-
-    int cap = (k < arv->total_palavras) ? k : (int)arv->total_palavras;
-    Node **heap = malloc(cap * sizeof(Node*));
-    int n = 0;
-
-    autocomplete(root, x, strlen(x), cap, &n, heap);
-
-    if (n == 0) {
-        printf("nothing for %s.\n", x);
-    } else {
-        qsort(heap, n, sizeof(Node*), compara_nodes);
-        print_autocomplete(heap, n, n);
-    }
-    free(heap);
+         int cap = (k < arv->total_palavras) ? k : (int)arv->total_palavras;
+         if (cap <= 0) {
+             printf("nothing for %s.\n", x);
+        } else {
+            Node **heap = malloc(cap * sizeof(Node*));
+            int n = 0;
+            autocomplete(root, x, strlen(x), cap, &n, heap);
+            if (n == 0) printf("nothing for %s.\n", x);
+            else {
+                qsort(heap, n, sizeof(Node*), compara_nodes);
+                print_autocomplete(heap, n);
+            }
+        free(heap);
+        }
         }else if (strcmp(comando, "DELETE") == 0) {
             scanf("%s", w);
             root = remove_Node(root, w, arv);

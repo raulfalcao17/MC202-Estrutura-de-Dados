@@ -141,21 +141,20 @@ void imprimeNodeFormatoFinal(NodeB *no){
 
 // Imprime, da esquerda para a direita, os nós que estão a "nivel" níveis abaixo de 'no'.
 // 'primeiro' evita espaço sobrando no início/fim da linha (sem variável global).
-void imprimeNivel(NodeB *no, int nivel, int *primeiro){
+void imprimeNivel(NodeB *no, int nivel){
     if(nivel == 0){
-        if(!(*primeiro)) printf(" ");
         imprimeNodeFormatoFinal(no);
-        *primeiro = 0;
+        printf(" ");
         return;
     }
     if(no->isFolha) return;
     for(int j = 0; j <= no->tamanho; j++)   // um nó com k chaves tem k+1 filhos
-        imprimeNivel(no->filhos[j], nivel - 1, primeiro);
+        imprimeNivel(no->filhos[j], nivel - 1);
 }
 
 void imprimeArvore(NodeB *root){
     if(root == NULL || root->tamanho == 0){
-        printf("A arvore esta vazia.");
+        printf("A arvore esta vazia.\n");
         return;
     }
     // Todas as folhas têm a mesma profundidade: basta descer pela esquerda
@@ -163,14 +162,14 @@ void imprimeArvore(NodeB *root){
     for(NodeB *no = root; !no->isFolha; no = no->filhos[0]) altura++;
 
     for(int n = 0; n <= altura; n++){
-        int primeiro = 1;
-        imprimeNivel(root, n, &primeiro);
+        printf("nivel %d: ",n);
+        imprimeNivel(root, n);
         printf("\n");
     }
 }
 void imprimeEmOrdem(NodeB *root){
     if(root==NULL){
-        printf("A arvore esta vazia."); 
+        printf("A arvore esta vazia.\n"); 
         return; 
     }    
     NodeB **f = root->filhos;
@@ -223,13 +222,14 @@ int main(void){
             if(e == NULL) printf("%d nao esta na arvore\n", x);
             else printf("%d: %ld %ld\n", x, e->inicio, e->fim);
         }
-        else if(cmd == 'p') imprimeArvore(root);
-        else if(cmd == 'l') {
+        else if(cmd == 'p') {
+            imprimeArvore(root);
+            // if(root!=NULL) printf("\n");
+        }else if(cmd == 'l') {
             imprimeEmOrdem(root);
-            printf("\n");
+            if(root!=NULL) printf("\n");
         } 
     }
-
     liberarArvore(root);
     return 0;
 }

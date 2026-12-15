@@ -22,13 +22,11 @@ Node *reconstrucao(char *sequencia_em_ordem,char *sequencia_pos_ordem,
         Na em-ordem, sempre pegamos a quantidade de elementos antes/depois da raiz para saber o tamanho
         das sub-árvores direita e esquerda.
     */
-    // inicio e fim se referem a indices na sequencia em pós ordem
-    // Em pos-ordem, a árvore inicia vazia e o último char da sequencia é a raiz
     if(in_inicio>=in_fim) return NULL;
     Node *root = malloc(sizeof(Node));
     root->letra = sequencia_pos_ordem[p_fim-1];
     // printf("%c\n",root->letra);
-    int pio = in_inicio;
+    int pio = in_inicio; // pio é a posição da raiz na sequencia em ordem 
     while(sequencia_em_ordem[pio]!=root->letra) pio++; 
     // No fim, pio estará na posição da raiz na sequencia em ordem
     int tamanho_sub_esquerdo = pio - in_inicio;
@@ -54,9 +52,9 @@ int calcula_quantidade_folhas(Node *root){
 }
 int calcula_altura(Node *root){
     // Altura: comprimento do caminho mais longo da raiz até uma folha
+    if(root==NULL) return 0;
     int altura_esq = 0; 
     int altura_dir = 0;
-    if(root==NULL) return 0;
     altura_esq = 1 + calcula_altura(root->left);  
     altura_dir = 1 + calcula_altura(root->right);
     if(altura_dir>altura_esq) return altura_dir;

@@ -1,0 +1,419 @@
+1,5c1,5
+< #include <stdio.h>
+< #include <stdlib.h>
+< #include <string.h>
+< #define MAX_WORD 100
+< typedef struct Node {
+---
+> # include <stdio.h>
+> # include <stdlib.h>
+> # include <string.h>
+> #define MAX_WORD 100 
+> typedef struct Node{
+9,10c9,10
+<     struct Node *right;
+< } Node;
+---
+>     struct Node *right; 
+> } Node; 
+13c13
+<     long total_palavras;	// Mantém a contagem global de nós/palavras
+---
+>     long total_palavras; // Mantém a contagem global de nós/palavras
+15,16c15
+< Node *insert(Node *root, char w[], int f, Arvore *arv)
+< {
+---
+> Node *insert(Node *root, char w[],int f,Arvore *arv){
+18,38c17,33
+<        A inserção será feita com base na frequencia. A primeira palavra será a raiz. Palavras 
+<        menores que ela vão para a esquerda. Palavras maiores, para a direita.  
+<      */
+<     if (root == NULL) {
+< 	Node *novo = malloc(sizeof(Node));
+< 	if (novo == NULL)
+< 	    return 0;
+< 	strcpy(novo->palavra, w);
+< 	novo->frequencia = f;
+< 	novo->left = NULL;
+< 	novo->right = NULL;
+< 	(arv->total_palavras)++;
+< 
+< 	return novo;
+<     }
+<     if (strcmp(w, root->palavra) < 0)
+< 	root->left = insert(root->left, w, f, arv);
+<     else if (strcmp(w, (root->palavra)) > 0)
+< 	root->right = insert(root->right, w, f, arv);
+<     else
+< 	root->frequencia = f;
+---
+>         A inserção será feita com base na ordem alfabética. A primeira palavra será a raiz. Palavras 
+>         menores lexicograficamente que ela vão para a esquerda. Palavras maiores, para a direita.  
+>     */ 
+>     if(root==NULL){
+>         Node *novo = malloc(sizeof(Node));
+>         if(novo==NULL) return 0; 
+>         strcpy(novo->palavra,w);
+>         novo->frequencia = f; 
+>         novo->left = NULL;
+>         novo->right = NULL;
+>         (arv->total_palavras)++;
+>         
+>         return novo; 
+>     }
+>     if(strcmp(w,root->palavra)<0) root->left = insert(root->left,w,f,arv); 
+>     else if(strcmp(w,(root->palavra))>0) root->right = insert(root->right,w,f,arv);
+>     else root->frequencia = f;
+41,48c36,40
+< 
+< int search(Node *root, char w[], int *freq)
+< {
+<     if (root == NULL)
+< 	return 0;		// Árvore vazia 
+<     if (strcmp(w, root->palavra) == 0) {
+< 	*freq = root->frequencia;
+< 	return 1;
+---
+> int search(Node *root,char w[],int *freq){
+>     if(root==NULL) return 0 ; // Árvore vazia 
+>     if(strcmp(w,root->palavra)==0) {
+>         *freq = root->frequencia;
+>         return 1; 
+51,54c43,44
+<     if (strcmp(w, root->palavra) < 0)
+< 	encontrado = search(root->left, w, freq);
+<     else if (strcmp(w, root->palavra) > 0)
+< 	encontrado = search(root->right, w, freq);
+---
+>     if(strcmp(w,root->palavra)<0) encontrado = search(root->left,w,freq);
+>     else if(strcmp(w,root->palavra)>0) encontrado = search(root->right,w,freq); 
+57,59c47
+< 
+< Node *pega_predecessor(Node *root)
+< {
+---
+> Node *pega_predecessor(Node *root){
+62,63c50,51
+<     while (atual != NULL && atual->right != NULL) {
+< 	atual = atual->right;
+---
+>     while(atual!=NULL && atual->right!=NULL){
+>         atual=atual->right; 
+67,69c55
+< 
+< Node *remove_Node(Node *root, char w[], Arvore *arv)
+< {
+---
+> Node *remove_Node(Node *root,char w[],Arvore *arv){
+71,72c57
+<     if (root == NULL)
+< 	return root;
+---
+>     if(root==NULL) return root; 
+74,77c59,60
+<     if (strcmp(w, root->palavra) < 0)
+< 	root->left = remove_Node(root->left, w, arv);
+<     else if (strcmp(w, root->palavra) > 0)
+< 	root->right = remove_Node(root->right, w, arv);
+---
+>     if(strcmp(w,root->palavra)<0) root->left = remove_Node(root->left,w,arv);
+>     else if(strcmp(w,root->palavra)>0) root->right = remove_Node(root->right,w,arv);
+79,99c62,82
+< 	// Se caiu aqui, é porque encontramos. Agora, tratemos os casos da remoção
+< 	if (arv != NULL)
+< 	    (arv->total_palavras)--;
+< 
+< 	// 1.Nó folha ou apenas com filho a direita ou esquerda
+< 	if (root->left == NULL) {
+< 	    Node *temp = root->right;
+< 	    free(root);
+< 	    return temp;
+< 	} else if (root->right == NULL) {
+< 	    Node *temp = root->left;
+< 	    free(root);
+< 	    return temp;
+< 	}
+< 	// 2. Nó com dois filhos
+< 	else {
+< 	    Node *temp = pega_predecessor(root->left);
+< 	    strcpy(root->palavra, temp->palavra);
+< 	    root->frequencia = temp->frequencia;
+< 	    root->left = remove_Node(root->left, temp->palavra, NULL);
+< 	}
+---
+>         // Se caiu aqui, é porque encontramos. Agora, tratemos os casos da remoção
+>         if(arv!=NULL) (arv->total_palavras)--;
+> 
+>         // 1.Nó folha ou apenas com filho a direita ou esquerda
+>         if(root->left==NULL){
+>             Node *temp = root->right;
+>             free(root);
+>             return temp; 
+>         }
+>         else if(root->right==NULL){
+>             Node *temp = root->left;
+>             free(root);
+>             return temp; 
+>         }
+>         // 2. Nó com dois filhos
+>         else{
+>             Node *temp = pega_predecessor(root->left);
+>             strcpy(root->palavra,temp->palavra);
+>             root->frequencia = temp->frequencia;
+>             root->left = remove_Node(root->left,temp->palavra,NULL);
+>         }
+104d86
+< 
+106c88,89
+<     Para melhora a eficiência temporal, vamos usar uma tática chamada Min-heap.
+---
+>                             TÉCNICA DO MIN-HEAP
+>     Para melhorar a eficiência temporal, vamos usar uma tática chamada Min-heap.
+108,110c91,99
+<     atualizar a estrutura de dados de forma extremamente rápida.Enquanto uma lista comum ou um array ordenado 
+<     exigem muito esforço computacional para manter os elementos organizados a cada inserção ou remoção, 
+<     a min-heap utiliza uma estrutura de árvore binária que reduz drasticamente a complexidade de tempo dessas operações.
+---
+>     atualizar a estrutura de dados de forma extremamente rápida.
+>                                 
+>                                 A IDEIA: 
+>     Você mantém um "grupo dos k melhores até agora", e o heap organiza esse grupo 
+>     para que o pior deles esteja sempre na raiz. Assim, cada número novo só precisa ser comparado com a raiz:
+>                 Se é pior que a raiz (o pior do grupo), nem entra.
+>                 Se é melhor, ele expulsa a raiz e ocupa o lugar dela.
+>     Para realizar essa técnica utilizamos a ideia da representação implicta de uma árvore binária,
+>     em que os filhos de um nó na posição i estão na posição 2*i+1 e 2*i+2
+114,117c103,104
+< int melhor(Node *A, Node *B)
+< {
+<     if (A->frequencia != B->frequencia)
+< 	return A->frequencia > B->frequencia;
+---
+> int melhor(Node *A, Node *B){
+>     if(A->frequencia != B->frequencia) return A->frequencia > B->frequencia;
+121,124c108,110
+< void troca(Node **h, int a, int b)
+< {
+<     Node *t = h[a];
+<     h[a] = h[b];
+---
+> void troca(Node **h, int a, int b){
+>     Node *t = h[a]; 
+>     h[a] = h[b]; 
+129,137c115,121
+< void sobe(Node **h, int i)
+< {
+<     while (i > 0) {
+< 	int pai = (i - 1) / 2;
+< 	if (melhor(h[pai], h[i])) {
+< 	    troca(h, pai, i);
+< 	    i = pai;
+< 	} else
+< 	    break;
+---
+> void sobe(Node **h, int i){
+>     while(i > 0){
+>         int pai = (i-1)/2;
+>         if(melhor(h[pai], h[i])){ 
+>             troca(h, pai, i); 
+>             i = pai; }
+>         else break;
+142,153c126,135
+< void desce(Node **h, int n, int i)
+< {
+<     while (1) {
+< 	int e = 2 * i + 1, d = 2 * i + 2, pior = i;
+< 	if (e < n && melhor(h[pior], h[e]))
+< 	    pior = e;
+< 	if (d < n && melhor(h[pior], h[d]))
+< 	    pior = d;
+< 	if (pior == i)
+< 	    break;
+< 	troca(h, i, pior);
+< 	i = pior;
+---
+> void desce(Node **h, int n, int i){
+>     while(1){
+>         int e = 2*i+1; 
+>         int d = 2*i+2;
+>         int pior = i;
+>         if(e < n && melhor(h[pior], h[e])) pior = e;
+>         if(d < n && melhor(h[pior], h[d])) pior = d;
+>         if(pior == i) break;
+>         troca(h, i, pior);
+>         i = pior;
+157,161c139,140
+< void autocomplete(Node *root, char prefixo[], int len, int k, int *n,
+< 		  Node **heap)
+< {
+<     if (root == NULL)
+< 	return;
+---
+> void autocomplete(Node *root, char prefixo[], int len, int k, int *n, Node **heap){
+>     if(root == NULL) return;
+163,171c142,150
+<     if (c == 0) {
+< 	if (*n < k) {
+< 	    heap[*n] = root;
+< 	    sobe(heap, *n);
+< 	    (*n)++;
+< 	} else if (melhor(root, heap[0])) {
+< 	    heap[0] = root;
+< 	    desce(heap, *n, 0);
+< 	}
+---
+>     if(c == 0){
+>         if(*n < k){
+>             heap[*n] = root;
+>             sobe(heap, *n);
+>             (*n)++;
+>         } else if(melhor(root, heap[0])){
+>             heap[0] = root;
+>             desce(heap, *n, 0);
+>         }
+173,176c152,153
+<     if (c >= 0)
+< 	autocomplete(root->right, prefixo, len, k, n, heap);
+<     if (c <= 0)
+< 	autocomplete(root->left, prefixo, len, k, n, heap);
+---
+>     if(c >= 0) autocomplete(root->right, prefixo, len, k, n, heap);
+>     if(c <= 0) autocomplete(root->left,  prefixo, len, k, n, heap);
+180,185c157,160
+< int compara_nodes(const void *a, const void *b)
+< {
+<     Node *A = *(Node **) a, *B = *(Node **) b;
+<     if (A->frequencia != B->frequencia)
+< 	return (B->frequencia > A->frequencia) - (B->frequencia <
+< 						  A->frequencia);
+---
+> int compara_nodes(const void *a, const void *b){
+>     Node *A = *(Node **)a, *B = *(Node **)b;
+>     if(A->frequencia != B->frequencia)
+>         return (B->frequencia > A->frequencia) - (B->frequencia < A->frequencia);
+189,190c164
+< void print_autocomplete(Node **vetor_Nodes, int k, int pos)
+< {
+---
+> void print_autocomplete(Node **vetor_Nodes,int k){
+192,194c166,167
+<     for (int i = 0; i < k; i++) {
+< 	printf("(%s,%ld) ", vetor_Nodes[i]->palavra,
+< 	       vetor_Nodes[i]->frequencia);
+---
+>     for(int i=0;i<k;i++){
+>         printf("(%s,%ld) ", vetor_Nodes[i]->palavra, vetor_Nodes[i]->frequencia);
+198,202c171,172
+< 
+< void imprime_arvore_em_ordem(Node *root)
+< {
+<     if (root == NULL)
+< 	return;
+---
+> void imprime_arvore_em_ordem(Node *root){
+>     if(root==NULL) return; 
+204c174
+<     printf("%s ", root->palavra);
+---
+>     printf("%s ",root->palavra);
+207,211c177,178
+< 
+< void limpa_arvore(Node *root)
+< {
+<     if (root == NULL)
+< 	return;
+---
+> void limpa_arvore(Node *root){
+>     if(root==NULL) return;
+216,218c183
+< 
+< int main(void)
+< {
+---
+> int main(void){
+229,250c194,209
+< 	if (strcmp(comando, "INSERT") == 0) {
+< 	    scanf("%s %d", w, &f);
+< 	    root = insert(root, w, f, arv);
+< 	} else if (strcmp(comando, "SEARCH") == 0) {
+< 	    scanf("%s", w);
+< 	    int *freq = calloc(1, sizeof(int));
+< 	    if (search(root, w, freq))
+< 		printf("%s %d\n", w, *freq);
+< 	    else
+< 		printf("%s not found.\n", w);
+< 	    free(freq);
+< 	} else if (strcmp(comando, "AUTOCOMPLETE") == 0) {
+< 	    scanf("%s %d", x, &k);
+< 
+<         int cap = (k < arv->total_palavras) ? k : (int)arv->total_palavras;
+<         Node **heap = malloc(cap * sizeof(Node*));
+<         int n = 0;
+< 
+<         autocomplete(root, x, strlen(x), cap, &n, heap);
+< 
+<         if (n == 0) {
+<             printf("nothing for %s.\n", x);
+---
+>         if (strcmp(comando, "INSERT") == 0) {
+>             scanf("%s %d", w, &f);
+>             root = insert(root,w,f,arv);
+>         } 
+>         else if (strcmp(comando, "SEARCH") == 0) {
+>             scanf("%s", w);
+>             int *freq = calloc(1,sizeof(int));
+>             if(search(root,w,freq)) printf("%s %d\n",w,*freq); 
+>             else printf("%s not found.\n",w);
+>             free(freq);
+>         } 
+>         else if (strcmp(comando, "AUTOCOMPLETE") == 0) {
+>          scanf("%s %d", x, &k);
+>          int cap = (k < arv->total_palavras) ? k : (int)arv->total_palavras;
+>          if (cap <= 0) {
+>              printf("nothing for %s.\n", x);
+252,254c211,218
+<             qsort(heap, n, sizeof(Node*), compara_nodes);
+<             print_autocomplete(heap, n);
+<         }
+---
+>             Node **heap = malloc(cap * sizeof(Node*));
+>             int n = 0;
+>             autocomplete(root, x, strlen(x), cap, &n, heap);
+>             if (n == 0) printf("nothing for %s.\n", x);
+>             else {
+>                 qsort(heap, n, sizeof(Node*), compara_nodes);
+>                 print_autocomplete(heap, n);
+>             }
+256,269c220,235
+< 	} else if (strcmp(comando, "DELETE") == 0) {
+< 	    scanf("%s", w);
+< 	    root = remove_Node(root, w, arv);
+< 
+< 	} else if (strcmp(comando, "PRINT") == 0) {
+< 	    if (arv->total_palavras == 0)
+< 		printf("the dictionary is empty.\n");
+< 	    else {
+< 		imprime_arvore_em_ordem(root);
+< 		printf("\n");
+< 	    }
+< 	} else if (strcmp(comando, "EXIT") == 0) {
+< 	    break;
+< 	}
+---
+>         }
+>         }else if (strcmp(comando, "DELETE") == 0) {
+>             scanf("%s", w);
+>             root = remove_Node(root, w, arv);
+>             
+>         } 
+>         else if (strcmp(comando, "PRINT") == 0) {
+>             if(arv->total_palavras==0) printf("the dictionary is empty.\n");
+>             else {
+>                 imprime_arvore_em_ordem(root); 
+>                 printf("\n");
+>             }
+>         } 
+>         else if (strcmp(comando, "EXIT") == 0) {
+>             break;
+>         }
